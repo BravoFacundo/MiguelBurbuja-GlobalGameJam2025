@@ -34,9 +34,13 @@ public class ConfigurationManager : MonoBehaviour
     int sampleRate = 1024;
 
     [Header("Microphone References")]
-    [SerializeField] Toggle micToggle;
-    [SerializeField] TMP_Dropdown micDropdown;
-    [SerializeField] Slider volumeSlider;
+    [SerializeField] TMP_Dropdown micDropdown_c;
+    [SerializeField] Slider volumeSlider_c;
+    [SerializeField] Toggle micToggle_c;
+    
+    [SerializeField] TMP_Dropdown micDropdown_t;
+    [SerializeField] Slider volumeSlider_t;
+    [SerializeField] Toggle micToggle_t;
     
     [Header("Sound Settings")]
     [SerializeField] AudioMixer audioMixer;
@@ -63,17 +67,26 @@ public class ConfigurationManager : MonoBehaviour
     {
         DetectMicrophones();
         
-        micToggle.onValueChanged.AddListener(ToggleMicrophone);
         ToggleMicrophone(PlayerPrefs.GetInt("MicrophoneEnabled", 0) == 1);
-        micToggle.isOn = PlayerPrefs.GetInt("MicrophoneEnabled", 0) == 1;
+        micToggle_c.isOn = PlayerPrefs.GetInt("MicrophoneEnabled", 0) == 1;
+        micToggle_t.isOn = PlayerPrefs.GetInt("MicrophoneEnabled", 0) == 1;
         
         threshold = PlayerPrefs.GetFloat("Threshold", threshold);
-        volumeSlider.value = threshold;
+        volumeSlider_c.value = threshold;
+        volumeSlider_t.value = threshold;
 
-        micDropdown.ClearOptions();
-        micDropdown.AddOptions(new System.Collections.Generic.List<string>(microphones));
-        micDropdown.value = System.Array.IndexOf(microphones, selectedMicrophone);
-        micDropdown.onValueChanged.AddListener(ChangeMicrophone);
+        micDropdown_c.ClearOptions();
+        micDropdown_c.AddOptions(new System.Collections.Generic.List<string>(microphones));
+        micDropdown_c.value = System.Array.IndexOf(microphones, selectedMicrophone);
+
+        micDropdown_t.ClearOptions();
+        micDropdown_t.AddOptions(new System.Collections.Generic.List<string>(microphones));
+        micDropdown_t.value = System.Array.IndexOf(microphones, selectedMicrophone);
+        
+        micToggle_c.onValueChanged.AddListener(ToggleMicrophone);
+        micToggle_t.onValueChanged.AddListener(ToggleMicrophone);
+        micDropdown_c.onValueChanged.AddListener(ChangeMicrophone);
+        micDropdown_t.onValueChanged.AddListener(ChangeMicrophone);
     }
     void Start_DebugConfiguration()
     {
@@ -81,27 +94,28 @@ public class ConfigurationManager : MonoBehaviour
         
         debugCanvas.gameObject.SetActive(true);
 
-        debugDropdown = debugCanvas.GetComponentInChildren<TMP_Dropdown>();
+        debugButton.image.color = Color.red;
+        
         debugSlider = debugCanvas.GetComponentInChildren<Slider>();
         debugButton = debugCanvas.GetComponentInChildren<Button>();
+        debugDropdown = debugCanvas.GetComponentInChildren<TMP_Dropdown>();
 
         debugDropdown.ClearOptions();
         debugDropdown.AddOptions(new System.Collections.Generic.List<string>(microphones));
         debugDropdown.value = System.Array.IndexOf(microphones, selectedMicrophone);
         debugDropdown.onValueChanged.AddListener(ChangeMicrophone);
-        
-        debugButton.image.color = Color.red;
     }
 
     void DetectMicrophones()
     {
-        microphones = Microphone.devices;        
+        microphones = Microphone.devices;
         if (microphones.Length == 0)
         {
             Debug.LogError("No se encontraron micrófonos en el sistema.");
             hasMics = false;
             micEnabled = false;
-            micToggle.interactable = false;
+            micToggle_c.interactable = false;
+            micToggle_t.interactable = false;
             return;
         }
         selectedMicrophone = PlayerPrefs.GetString("SelectedMicrophone", microphones[0]);
@@ -113,7 +127,8 @@ public class ConfigurationManager : MonoBehaviour
         if (!micActive) return;        
 
         float volume = GetMicVolume() * gainMultiplier;
-        volumeSlider.value = volume;
+        volumeSlider_c.value = volume;
+        volumeSlider_t.value = volume;
 
         bool isAboveThreshold = volume > threshold;
 
@@ -155,7 +170,8 @@ public class ConfigurationManager : MonoBehaviour
     public void ToggleMicrophone(bool isEnabled)
     {
         micEnabled = isEnabled;
-        micDropdown.interactable = isEnabled;
+        micDropdown_c.interactable = isEnabled;
+        micDropdown_t.interactable = isEnabled;
         PlayerPrefs.SetInt("MicrophoneEnabled", isEnabled ? 1 : 0);
         if (isEnabled) StartMicrophone(); else StopMicrophone();
     }
@@ -168,22 +184,6 @@ public class ConfigurationManager : MonoBehaviour
     {
         gainMultiplier = value;
         PlayerPrefs.SetFloat("GainMultiplier", gainMultiplier);
-    }
-
-    public void ToggleCalibration()
-    {
-        isCalibrating = !isCalibrating;
-        volumeSlider.interactable = isCalibrating;
-        if (isCalibrating)
-        {
-            volumeSlider.handleRect.gameObject.SetActive(true);
-            volumeSlider.onValueChanged.AddListener(SetMicrophoneThreshold);
-        }
-        else
-        {
-            volumeSlider.handleRect.gameObject.SetActive(false);
-            volumeSlider.onValueChanged.RemoveListener(SetMicrophoneThreshold);
-        }
     }
 
     float GetMicVolume()

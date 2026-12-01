@@ -10,10 +10,12 @@ public enum GameState { Menu, Game, Lose, Win, Language }
 public class GameManager : MonoBehaviour
 {
 
-    [Header("Debug")]
+    [Header("Navigation")]
     public GameState currentGameState;
     public string currentScreen;
     public int currentLevel;
+
+    [Header("Player Data")]
     public PlayerData playerData;
 
     [Header("Local References")]

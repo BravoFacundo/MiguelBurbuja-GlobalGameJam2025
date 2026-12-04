@@ -22101,7 +22101,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f88060f096a95614ca9e19caf133a2d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  pressDelay: 1
+  pressDelay: 0.35
   buttonSFX: {fileID: 8300000, guid: f1087b07f2238ed4cb2136ff419d407a, type: 3}
   exitSFX: {fileID: 8300000, guid: e726c8bd2d50fef44a53f9e0bebadbe3, type: 3}
   exitButton: {fileID: 1967966706}

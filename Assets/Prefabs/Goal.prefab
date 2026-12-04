@@ -165,7 +165,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f3910c49d51842d7bc06bb2f1fa7f5b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  holdTime: 1.5
+  holdTime: 2
   drainMultiplier: 1.5
   startSize: 0.6
   chargedSize: 1

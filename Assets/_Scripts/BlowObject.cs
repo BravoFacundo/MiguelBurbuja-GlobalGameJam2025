@@ -15,7 +15,6 @@ public class BlowObject : MonoBehaviour
     [SerializeField] Color tiredColor;
     private Color startColor;
     private Color finalColor;
-    private Color whiteClear = new( 1, 1, 1, 0);
 
     [Header("Follow")]
     [SerializeField] float followSpeed = 5f;
@@ -32,8 +31,7 @@ public class BlowObject : MonoBehaviour
     [SerializeField] List<SpriteRenderer> spriteRenderers = new();
 
     [Header("Resources")]
-    [SerializeField] List<Sprite> spriteFaces = new();
-    [SerializeField] List<Sprite> spriteFacesW = new();
+    [SerializeField] List<Sprite> spriteFaces = new(); // White outline comes from the Sticker Outline material
 
     private void Awake()
     {
@@ -89,7 +87,6 @@ public class BlowObject : MonoBehaviour
     {
         var randomIndex = Random.Range(0, spriteFaces.Count);
         spriteRenderers[0].sprite = spriteFaces[randomIndex];
-        spriteRenderers[1].sprite = spriteFacesW[randomIndex];
 
         switch (blowDirection)
         {
@@ -133,7 +130,6 @@ public class BlowObject : MonoBehaviour
             elapsedTime += Time.deltaTime;
             float t = elapsedTime / duration;
             spriteRenderers[0].color = Color.Lerp(startColor, finalColor, t);
-            spriteRenderers[1].color = Color.Lerp(whiteClear, Color.white, t);
             yield return null;
         }
 
@@ -144,13 +140,13 @@ public class BlowObject : MonoBehaviour
     {
         float elapsedTime = 0f;
         startColor = spriteRenderers[0].color;
+        Color endColor = new(startColor.r, startColor.g, startColor.b, 0f); // Fade alpha only, keep the hue
 
         while (elapsedTime < duration)
         {
             elapsedTime += Time.deltaTime;
             float t = elapsedTime / duration;
-            spriteRenderers[0].color = Color.Lerp(startColor, Color.clear, t);
-            spriteRenderers[1].color = Color.Lerp(Color.white, whiteClear, t);
+            spriteRenderers[0].color = Color.Lerp(startColor, endColor, t);
             yield return null;
         }
 

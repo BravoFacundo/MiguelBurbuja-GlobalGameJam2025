@@ -7,7 +7,6 @@ public class PlayerController : MonoBehaviour
 {
     [Header("Configuration")]
     public bool canMove;
-    public bool usingMic;
     public bool micInput;
     [SerializeField] float blowForce = 0.1f;
     [SerializeField] float blowCooldown = 0.5f;
@@ -127,6 +126,7 @@ public class PlayerController : MonoBehaviour
     }
     private void Handle_Inputs()
     {
+        bool usingMic = micConfig != null && micConfig.micEnabled; // Driven by the microphone toggle in Configuration
         if (!usingMic)
         {
             if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Blow(Vector2.left);

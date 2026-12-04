@@ -10,19 +10,14 @@ public class ConfigurationManager : MonoBehaviour
 {
     GameManager gameManager;
 
-    [Header("Microphone Debug")]
-    [SerializeField] bool debugMode = false;
-    [SerializeField] Canvas debugCanvas;    
-    private TMP_Dropdown debugDropdown;
-    private Slider debugSlider;
-    private Button debugButton;
-
     [Header("Microphone Settings")]
     public bool micEnabled = false;
     [SerializeField] string selectedMicrophone;
     private bool hasMics = true;
     public float gainMultiplier = 1.0f;
     public float threshold = 0.01f;
+    public float CurrentVolume { get; private set; }
+    public bool IsAboveThreshold { get; private set; }
     private bool wasBelowThreshold = true;
 
     public event Action<bool> OnMicrophoneStateChanged;
@@ -56,10 +51,9 @@ public class ConfigurationManager : MonoBehaviour
 
         Start_MicrophoneConfiguration();
         Start_SoundConfiguration();        
-        Start_DebugConfiguration();
     }
 
-    private void Update() => Debug_MicConfiguration();
+    private void Update() => Handle_Microphone();
 
     //---------- MICROPHONE ------------------------------------------------------------------------------------------------------------------
 
@@ -88,30 +82,12 @@ public class ConfigurationManager : MonoBehaviour
         micDropdown_c.onValueChanged.AddListener(ChangeMicrophone);
         micDropdown_t.onValueChanged.AddListener(ChangeMicrophone);
     }
-    void Start_DebugConfiguration()
-    {
-        if (!debugMode) return;
-        
-        debugCanvas.gameObject.SetActive(true);
-
-        debugButton.image.color = Color.red;
-        
-        debugSlider = debugCanvas.GetComponentInChildren<Slider>();
-        debugButton = debugCanvas.GetComponentInChildren<Button>();
-        debugDropdown = debugCanvas.GetComponentInChildren<TMP_Dropdown>();
-
-        debugDropdown.ClearOptions();
-        debugDropdown.AddOptions(new System.Collections.Generic.List<string>(microphones));
-        debugDropdown.value = System.Array.IndexOf(microphones, selectedMicrophone);
-        debugDropdown.onValueChanged.AddListener(ChangeMicrophone);
-    }
-
     void DetectMicrophones()
     {
-        microphones = Microphone.devices;
+        microphones = GetMicrophoneDevices();
         if (microphones.Length == 0)
         {
-            Debug.LogError("No se encontraron micrófonos en el sistema.");
+            Debug.LogWarning("No microphones found on this system.");
             hasMics = false;
             micEnabled = false;
             micToggle_c.interactable = false;
@@ -122,26 +98,22 @@ public class ConfigurationManager : MonoBehaviour
         StartMicrophone();
     }    
 
-    void Debug_MicConfiguration()
+    void Handle_Microphone()
     {
         if (!micActive) return;        
 
         float volume = GetMicVolume() * gainMultiplier;
+        CurrentVolume = volume;
         volumeSlider_c.value = volume;
         volumeSlider_t.value = volume;
 
         bool isAboveThreshold = volume > threshold;
+        IsAboveThreshold = isAboveThreshold;
 
         if (isAboveThreshold != wasBelowThreshold)
         {
             OnMicrophoneStateChanged?.Invoke(isAboveThreshold);
             wasBelowThreshold = isAboveThreshold;
-        }
-
-        if (debugMode)
-        {
-            debugSlider.value = volume;
-            debugButton.image.color = isAboveThreshold ? Color.green : Color.red;
         }
     }
 
@@ -149,27 +121,31 @@ public class ConfigurationManager : MonoBehaviour
     {
         if (micClip == null || !micActive)
         {
+#if !UNITY_WEBGL || UNITY_EDITOR
             micClip = Microphone.Start(selectedMicrophone, true, 1, sampleRate);
             micActive = true;
+#endif
         }
     }
     public void StopMicrophone()
     {
         if (micActive)
         {
+#if !UNITY_WEBGL || UNITY_EDITOR
             Microphone.End(selectedMicrophone);
+#endif
             micActive = false;
         }
     }
     public void ChangeMicrophone(int index)
     {
         StopMicrophone();
-        selectedMicrophone = Microphone.devices[index];
+        selectedMicrophone = microphones[index];
         StartMicrophone();
     }
     public void ToggleMicrophone(bool isEnabled)
     {
-        micEnabled = isEnabled;
+        micEnabled = isEnabled && hasMics; // Never stay in mic mode without a microphone
         micDropdown_c.interactable = isEnabled;
         micDropdown_t.interactable = isEnabled;
         PlayerPrefs.SetInt("MicrophoneEnabled", isEnabled ? 1 : 0);
@@ -184,6 +160,16 @@ public class ConfigurationManager : MonoBehaviour
     {
         gainMultiplier = value;
         PlayerPrefs.SetFloat("GainMultiplier", gainMultiplier);
+    }
+
+    // TEMP: Unity's Microphone class doesn't exist on WebGL (2022.3). Web mic support comes before the first web build.
+    string[] GetMicrophoneDevices()
+    {
+#if !UNITY_WEBGL || UNITY_EDITOR
+        return Microphone.devices;
+#else
+        return new string[0];
+#endif
     }
 
     float GetMicVolume()

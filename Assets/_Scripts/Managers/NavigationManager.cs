@@ -18,6 +18,10 @@ public class NavigationManager : MonoBehaviour
     [SerializeField] AudioClip buttonSFX;
     [SerializeField] AudioClip exitSFX;
 
+    [Header("Platform")]
+    [Tooltip("Hidden on WebGL, where Application.Quit does nothing.")]
+    [SerializeField] GameObject exitButton;
+
     [Header("References")]
     [SerializeField] TMP_Text playButtonText;
     [SerializeField] TMP_Text TutorialButtonText;
@@ -33,6 +37,8 @@ public class NavigationManager : MonoBehaviour
         
         GetScreens(canvas);
         Utilities.DeactivateAllChildrens(canvas.transform);
+
+        if (exitButton != null) exitButton.SetActive(Application.platform != RuntimePlatform.WebGLPlayer);
     }
 
     private void Update() => Handle_Inputs();
@@ -93,7 +99,7 @@ public class NavigationManager : MonoBehaviour
     private IEnumerator Delayed_Action(object target, float delay, AudioClip sfx)
     {
         SoundManager.PlaySoundAndDestroy(sfx);
-        yield return new WaitForSeconds(delay);
+        yield return new WaitForSecondsRealtime(delay);
 
         if (target is GameState gameState) gameManager.SetGameState(gameState);
         else if (target is int index) ActivateScreen(index.ToString());
@@ -117,7 +123,7 @@ public class NavigationManager : MonoBehaviour
     {
         if(gameManager.currentScreen == "Lore")
         {
-            if (gameManager.playerData.maxLevelReach > 1)
+            if (gameManager.playerData.maxLevelReach <= 1)
             {
                 Delayed_Action("Tutorial", buttonSFX);
                 return;

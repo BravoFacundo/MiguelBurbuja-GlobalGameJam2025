@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -26,9 +25,9 @@ public class GameManager : MonoBehaviour
     [Header("References")]
     [SerializeField] LevelManager levelManager;
 
-    private readonly string filePath = Application.dataPath + "/PlayerDataFile.json";
+    private const string SaveKey = "PlayerData";
 
-    private void Awake() => playerData = LoadFromJson();
+    private void Awake() => playerData = LoadProgress();
     private void Start() => SetGameState(currentGameState);
 
     //---------- GAME STATES ------------------------------------------------------------------------------------------------------------------
@@ -36,6 +35,7 @@ public class GameManager : MonoBehaviour
     public void SetGameState(GameState gameState)
     {
         currentGameState = gameState;
+        Time.timeScale = 1f;
         currentLevel = playerData.currentLevel;
 
         switch (gameState)
@@ -71,7 +71,7 @@ public class GameManager : MonoBehaviour
 
     public IEnumerator ExitGame()
     {
-        SaveToJson(playerData);
+        SaveProgress();
         Debug.Log("Exiting Game... Saving Progress");
         yield return new WaitForSeconds(.5f);
         Application.Quit();
@@ -79,58 +79,38 @@ public class GameManager : MonoBehaviour
 
     //---------- SAVE DATA ------------------------------------------------------------------------------------------------------------------
 
-    private void SaveToJson(PlayerData dataToSave)
+    // PlayerPrefs works on every platform (IndexedDB on WebGL), unlike File IO.
+    public void SaveProgress()
     {
-        try
-        {
-            string json = JsonUtility.ToJson(dataToSave, true);
-            File.WriteAllText(filePath, json);
-            Debug.Log("Data saved successfully.");
-        }
-        catch (IOException ex)
-        {
-            Debug.LogError($"Error saving data: {ex.Message}");
-        }
+        PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(playerData));
+        PlayerPrefs.Save();
     }
 
-    private PlayerData LoadFromJson()
+    private PlayerData LoadProgress()
     {
+        string json = PlayerPrefs.GetString(SaveKey, string.Empty);
+        if (string.IsNullOrWhiteSpace(json)) return CreateDefaultData();
+
         try
         {
-            if (!File.Exists(filePath) || string.IsNullOrWhiteSpace(File.ReadAllText(filePath)))
-            {
-                Debug.LogWarning("Save file not found or empty. Creating default data.");
-                return CreateDefaultData();
-            }
-
-            string json = File.ReadAllText(filePath);
             PlayerData data = JsonUtility.FromJson<PlayerData>(json);
-
-            if (data == null)
-            {
-                Debug.LogError("Failed to parse JSON. Creating default data.");
-                return CreateDefaultData();
-            }
-
-            return data;
+            if (data != null) return data;
         }
         catch (System.Exception ex)
         {
-            Debug.LogError($"Error loading data: {ex.Message}");
-            return CreateDefaultData();
+            Debug.LogWarning($"Failed to parse saved data: {ex.Message}");
         }
+        return CreateDefaultData();
     }
 
-    private PlayerData CreateDefaultData()
-    {
-        PlayerData defaultData = new()
-        {
-            currentLevel = 1 ,
-            maxLevelReach = 1
-        };
+    private PlayerData CreateDefaultData() => new() { currentLevel = 1, maxLevelReach = 1 };
 
-        SaveToJson(defaultData);
-        return defaultData;
+    [ContextMenu("Reset Progress")]
+    public void ResetProgress()
+    {
+        PlayerPrefs.DeleteKey(SaveKey);
+        playerData = CreateDefaultData();
+        Debug.Log("Progress reset.");
     }
 
 }

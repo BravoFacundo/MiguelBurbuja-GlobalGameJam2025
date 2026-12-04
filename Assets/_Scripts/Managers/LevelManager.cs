@@ -18,6 +18,7 @@ public class LevelManager : MonoBehaviour
 
     [Header("Levels")]    
     [SerializeField] List<GameObject> levelPrefabs;
+    public int LevelCount => levelPrefabs.Count;
 
     private void Awake()
     {
@@ -25,6 +26,13 @@ public class LevelManager : MonoBehaviour
         SendPlayerToPool();
     }
     private void OnDisable() => SendPlayerToPool();
+
+    // Shows where the player waits off-screen (PlayerPool) while a level loads
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawWireSphere(PlayerPool, 0.5f);
+    }
 
     public void SendPlayerToPool()
     {
@@ -44,7 +52,12 @@ public class LevelManager : MonoBehaviour
 
     public void LoadLevel(int levelNumber)
     {
+        levelNumber = Mathf.Clamp(levelNumber, 1, LevelCount);
+        gameManager.playerData.currentLevel = levelNumber;
+        gameManager.SaveProgress();
+
         int levelIndex = levelNumber - 1;
+        StopAllCoroutines();
         Utilities.DeleteAllChildrens(grid);
         Instantiate(levelPrefabs[levelIndex], grid);
         StartCoroutine(SendPlayerToGrid());
@@ -58,6 +71,8 @@ public class LevelManager : MonoBehaviour
         else
         {
             gameManager.playerData.currentLevel++;
+            PlayerData data = gameManager.playerData;
+            data.maxLevelReach = Mathf.Max(data.maxLevelReach, data.currentLevel);
             gameManager.SetGameState(GameState.Game);            
         }
     }
@@ -65,6 +80,13 @@ public class LevelManager : MonoBehaviour
     {
         yield return new WaitForSeconds(.75f);
         gameManager.SetGameState(GameState.Lose);
+    }
+
+    public void JumpToLevel(int levelNumber)
+    {
+        SendPlayerToPool();
+        gameManager.playerData.currentLevel = Mathf.Clamp(levelNumber, 1, LevelCount);
+        gameManager.SetGameState(GameState.Game);
     }
 
 }

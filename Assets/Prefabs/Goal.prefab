@@ -94,6 +94,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5103026067976701654}
   - component: {fileID: 7146684249894067248}
+  - component: {fileID: 3829471650284719163}
   m_Layer: 0
   m_Name: Goal
   m_TagString: Goal
@@ -152,3 +153,29 @@ CircleCollider2D:
   m_Offset: {x: 0, y: 0}
   serializedVersion: 2
   m_Radius: 0.15
+--- !u!114 &3829471650284719163
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7738107640280329671}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3910c49d51842d7bc06bb2f1fa7f5b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  holdTime: 1.5
+  drainMultiplier: 1.5
+  startSize: 0.6
+  chargedSize: 1
+  openSize: 1.6
+  openDuration: 0.15
+  absorbDuration: 0.8
+  spiralTurns: 1.5
+  ellipseRatio: 0.5
+  liftHeight: 1
+  minSpiralRadius: 0.75
+  suctionSFX: {fileID: 8300000, guid: 9d2eeaf3cd944e9ebf6b9d9af0565b6b, type: 3}
+  completeSFX: {fileID: 8300000, guid: ee8956c9bbd84bdf8880cd45dc64f514, type: 3}
+  holeVisual: {fileID: 4438000626886825787}

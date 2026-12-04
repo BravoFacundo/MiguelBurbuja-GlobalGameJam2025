@@ -15,6 +15,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] float staminaRecoveryRate = 1;
     private bool canBlow = true;
     float maxStamina;
+    private Vector3 defaultScale;
+    public bool LevelEnded { get; private set; } // Dead or absorbed by the goal: ignore hits until the next level
 
     [Header("Random Force")]
     float minInterval = 0.3f;
@@ -32,6 +34,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] Sprite tenseSprite;
     [SerializeField] Sprite deathSprite;
     private SpriteRenderer spriteRenderer;
+    public SpriteRenderer SpriteRenderer => spriteRenderer;
 
     [Header("Sounds")]
     [SerializeField] AudioClip popSFX;
@@ -58,6 +61,7 @@ public class PlayerController : MonoBehaviour
 
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         rb = GetComponent<Rigidbody2D>();
+        defaultScale = transform.localScale;
 
         FindObjectOfType<ConfigurationManager>().OnMicrophoneStateChanged += Handle_MicState;
     }
@@ -171,6 +175,7 @@ public class PlayerController : MonoBehaviour
 
     private IEnumerator Player_Die()
     {
+        LevelEnded = true;
         StartCoroutine(levelManager.PlayerDie());
         rb.constraints = RigidbodyConstraints2D.FreezePosition;
         spriteRenderer.sprite = deathSprite;
@@ -180,12 +185,26 @@ public class PlayerController : MonoBehaviour
         yield return new WaitForSeconds(1f);
     }
 
-    private IEnumerator Player_Win()
+    // Called by Goal: stop the player so the goal can animate it into the hole
+    public void StartGoalAbsorb()
     {
-        yield return new WaitForSeconds(.25f);
-        SoundManager.PlaySoundAndDestroy(popSFX);
-        rb.constraints = RigidbodyConstraints2D.FreezePosition;
-        levelManager.PlayerReachedGoal();
+        LevelEnded = true;
+        canMove = false;
+        rb.velocity = Vector2.zero;
+        rb.isKinematic = true;
+    }
+    public void FinishGoal() => levelManager.PlayerReachedGoal();
+
+    // Called by LevelManager before the player is placed in a new level
+    public void ResetForLevel()
+    {
+        LevelEnded = false;
+        rb.isKinematic = false;
+        rb.velocity = Vector2.zero;
+        transform.localScale = defaultScale;
+        spriteRenderer.sprite = defaultSprite;
+        Color color = spriteRenderer.color;
+        spriteRenderer.color = new Color(color.r, color.g, color.b, 1f);
     }
 
     private IEnumerator Player_Recharge(GameObject inhaler)
@@ -200,14 +219,14 @@ public class PlayerController : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
+        if (LevelEnded) return;
         if (collision.gameObject.layer == LayerMask.NameToLayer("Colliders"))
             StartCoroutine(nameof(Player_Die));
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.CompareTag("Goal")) StartCoroutine(nameof(Player_Win));
-        else if (collision.CompareTag("PowerUp"))
+        if (collision.CompareTag("PowerUp"))
             StartCoroutine(nameof(Player_Recharge), collision.transform.parent.gameObject);
     }
     private void OnTriggerStay2D(Collider2D collision)

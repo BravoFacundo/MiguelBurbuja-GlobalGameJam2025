@@ -47,6 +47,7 @@ public class LevelManager : MonoBehaviour
         player.GetComponent<Rigidbody2D>().constraints = RigidbodyConstraints2D.None;
         player.GetComponent<Rigidbody2D>().constraints = RigidbodyConstraints2D.FreezeRotation;
         Destroy(playerPivot.gameObject);
+        player.ResetForLevel();
         player.canMove = true;
     }
 

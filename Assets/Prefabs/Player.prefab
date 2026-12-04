@@ -327,6 +327,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1799519017843223160}
   - component: {fileID: 5462485288452076365}
+  - component: {fileID: 6619043582270184417}
   m_Layer: 0
   m_Name: TieImg
   m_TagString: Untagged
@@ -401,3 +402,20 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &6619043582270184417
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8777638618016139664}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 024bf74910184ffe87beb67bc03af22d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  dragAmount: 0.6
+  maxAngle: 75
+  stiffness: 60
+  damping: 6
+  body: {fileID: 8727701052938051272}

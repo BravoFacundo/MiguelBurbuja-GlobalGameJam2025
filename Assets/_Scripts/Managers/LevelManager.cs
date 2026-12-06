@@ -60,7 +60,9 @@ public class LevelManager : MonoBehaviour
         int levelIndex = levelNumber - 1;
         StopAllCoroutines();
         Utilities.DeleteAllChildrens(grid);
-        Instantiate(levelPrefabs[levelIndex], grid);
+        GameObject level = Instantiate(levelPrefabs[levelIndex], grid);
+        foreach (PlayerPivot pivot in level.GetComponentsInChildren<PlayerPivot>(true)) pivot.Hide();
+        player.RefillAir();
         StartCoroutine(SendPlayerToGrid());
     }
 

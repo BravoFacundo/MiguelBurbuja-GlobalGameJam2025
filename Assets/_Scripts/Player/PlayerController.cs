@@ -12,8 +12,12 @@ public class PlayerController : MonoBehaviour
     [SerializeField] float blowCooldown = 0.5f;
     [SerializeField] float blowStamina = 250;
     [SerializeField] float blowCost = 100;
+    [Tooltip("Air recovered per frame at 60 FPS. Time based: same speed at any frame rate.")]
     [SerializeField] float staminaRecoveryRate = 1;
+    [Tooltip("After grabbing an inhaler, the next blow doesn't use air.")]
+    [SerializeField] bool freeBlowAfterInhaler = true;
     private bool canBlow = true;
+    private bool freeBlow;
     float maxStamina;
     private Vector3 defaultScale;
     public bool LevelEnded { get; private set; } // Dead or absorbed by the goal: ignore hits until the next level
@@ -38,6 +42,7 @@ public class PlayerController : MonoBehaviour
 
     [Header("Sounds")]
     [SerializeField] AudioClip popSFX;
+    [SerializeField] AudioClip inhalerSFX;
 
     [Header("Prefabs")]
     [SerializeField] GameObject blowObjectPrefab;
@@ -117,13 +122,13 @@ public class PlayerController : MonoBehaviour
 
     private void Handle_BlowStamina()
     {
-        if (blowStamina <= maxStamina) blowStamina += staminaRecoveryRate;
+        blowStamina = Mathf.Min(blowStamina + staminaRecoveryRate * 60f * Time.deltaTime, maxStamina);
         uiManager.SetBlowBarValue(blowStamina);
     }
 
     private void Handle_InputModes()
     {
-        if (blowStamina >= blowCost && canBlow) 
+        if ((blowStamina >= blowCost || freeBlow) && canBlow)
         {
             Handle_Inputs();
         }
@@ -155,14 +160,16 @@ public class PlayerController : MonoBehaviour
     {
         StartCoroutine(nameof(BlowCooldown));
         rb.AddForce(blowDirection * blowForce, ForceMode2D.Impulse);
-        blowStamina -= blowCost;
+        bool wasFree = freeBlow;
+        if (freeBlow) freeBlow = false;
+        else blowStamina -= blowCost;
 
         GameObject newBlowObject = Instantiate(blowObjectPrefab, transform.position , Quaternion.identity);
         BlowObject newBlowObjectScript = newBlowObject.GetComponent<BlowObject>();
         newBlowObjectScript.playerPos = transform;
         newBlowObjectScript.blowDirection = blowDirection;
         newBlowObjectScript.timeAlive = 0.75f;
-        if (blowStamina <= blowCost) newBlowObjectScript.startTired = true;
+        if (!wasFree && blowStamina <= blowCost) newBlowObjectScript.startTired = true;
     }
     private IEnumerator BlowCooldown()
     {
@@ -195,10 +202,20 @@ public class PlayerController : MonoBehaviour
     }
     public void FinishGoal() => levelManager.PlayerReachedGoal();
 
+    // Every level (and every retry) starts with the air bar full
+    public void RefillAir()
+    {
+        if (maxStamina <= 0f) maxStamina = blowStamina; // Before Start ran
+        blowStamina = maxStamina;
+        freeBlow = false;
+        uiManager.SetBlowBarValue(blowStamina);
+    }
+
     // Called by LevelManager before the player is placed in a new level
     public void ResetForLevel()
     {
         LevelEnded = false;
+        RefillAir();
         rb.isKinematic = false;
         rb.velocity = Vector2.zero;
         transform.localScale = defaultScale;
@@ -207,12 +224,13 @@ public class PlayerController : MonoBehaviour
         spriteRenderer.color = new Color(color.r, color.g, color.b, 1f);
     }
 
-    private IEnumerator Player_Recharge(GameObject inhaler)
+    // Inhaler: fills the air at once (and the next blow is free, if enabled). It comes back after a while
+    private void Player_Recharge(PowerUp inhaler)
     {
-        yield return new WaitForSeconds(.25f);
         blowStamina = maxStamina;
-        SoundManager.PlaySoundAndDestroy(popSFX);
-        Destroy(inhaler);
+        freeBlow = freeBlowAfterInhaler;
+        if (inhalerSFX != null) SoundManager.PlaySoundAndDestroy(inhalerSFX);
+        inhaler.Consume();
     }
 
     //---------- COLLISIONS ------------------------------------------------------------------------------------------------------------------
@@ -226,8 +244,11 @@ public class PlayerController : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.CompareTag("PowerUp"))
-            StartCoroutine(nameof(Player_Recharge), collision.transform.parent.gameObject);
+        if (collision.CompareTag("PowerUp") && !LevelEnded)
+        {
+            PowerUp inhaler = collision.GetComponentInParent<PowerUp>();
+            if (inhaler != null && inhaler.IsAvailable) Player_Recharge(inhaler);
+        }
     }
     private void OnTriggerStay2D(Collider2D collision)
     {

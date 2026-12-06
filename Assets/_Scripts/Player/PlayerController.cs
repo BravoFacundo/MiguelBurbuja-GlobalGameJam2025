@@ -46,6 +46,11 @@ public class PlayerController : MonoBehaviour
     [SerializeField] AudioClip popSFX;
     [SerializeField] AudioClip inhalerSFX;
 
+    [Header("Death")]
+    [Tooltip("The bubble swells up to this size before popping, like the buttons.")]
+    [SerializeField] float deathGrowScale = 1.3f;
+    [SerializeField] float deathGrowTime = 0.4f;
+
     [Header("Prefabs")]
     [SerializeField] GameObject blowObjectPrefab;
 
@@ -188,7 +193,16 @@ public class PlayerController : MonoBehaviour
         StartCoroutine(levelManager.PlayerDie());
         rb.constraints = RigidbodyConstraints2D.FreezePosition;
         spriteRenderer.sprite = deathSprite;
-        yield return new WaitForSeconds(.4f);
+
+        // Swells up, then pops
+        Vector3 startScale = transform.localScale;
+        Vector3 endScale = startScale * deathGrowScale;
+        for (float time = 0f; time < deathGrowTime; time += Time.deltaTime)
+        {
+            float t = time / deathGrowTime;
+            transform.localScale = Vector3.Lerp(startScale, endScale, t * t); // Accelerates right before popping
+            yield return null;
+        }
         levelManager.SendPlayerToPool();
         SoundManager.PlaySoundAndDestroy(popSFX);
         yield return new WaitForSeconds(1f);
@@ -231,6 +245,8 @@ public class PlayerController : MonoBehaviour
     {
         blowStamina = maxStamina;
         freeBlow = freeBlowAfterInhaler;
+        StopCoroutine(nameof(BlowCooldown)); // Can blow again right away
+        canBlow = true;
         if (inhalerSFX != null) SoundManager.PlaySoundAndDestroy(inhalerSFX);
         inhaler.Consume();
     }

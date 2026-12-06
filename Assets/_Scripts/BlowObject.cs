@@ -25,6 +25,9 @@ public class BlowObject : MonoBehaviour
     [Header("Audio")]
     [SerializeField] AudioClip blowSFX;
     [SerializeField] AudioClip tiredSFX;
+    [Range(0f, 1f)] [SerializeField] float blowVolume = 1f;
+    [Tooltip("The tired clip is much louder than the normal one, so it plays lower.")]
+    [Range(0f, 1f)] [SerializeField] float tiredVolume = 0.05f;
     private AudioSource audioSource;
 
     [Header("List")]
@@ -46,8 +49,8 @@ public class BlowObject : MonoBehaviour
 
         if (blowSFX != null)
         {
-            if (!startTired) audioSource.PlayOneShot(blowSFX);
-            else audioSource.PlayOneShot(tiredSFX);
+            if (!startTired) audioSource.PlayOneShot(blowSFX, blowVolume);
+            else audioSource.PlayOneShot(tiredSFX, tiredVolume);
         }
         StartCoroutine(FadeIn(timeAlive/3));
     }

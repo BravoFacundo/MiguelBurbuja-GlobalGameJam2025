@@ -99,7 +99,8 @@ public class NavigationManager : MonoBehaviour
         SoundManager.PlaySoundAndDestroy(sfx);
         yield return new WaitForSecondsRealtime(delay);
 
-        if (target is GameState gameState) gameManager.SetGameState(gameState);
+        if (target is System.Action action) action();
+        else if (target is GameState gameState) gameManager.SetGameState(gameState);
         else if (target is int index) ActivateScreen(index.ToString());
         else if (target is string str)
         {
@@ -141,10 +142,21 @@ public class NavigationManager : MonoBehaviour
     }
     public void Button_Exit() => StartCoroutine(gameManager.ExitGame());
 
+    // The language changes after the delay, while the screen refreshes, so it pops out in one language and comes back in the other
     public void Button_LanguageSelection(int languageID)
     {
-        languageManager.SetLanguage(languageID);
-        Delayed_Action(gameManager.currentScreen, buttonSFX);
+        string screen = gameManager.currentScreen;
+        Delayed_Action((System.Action)(() =>
+        {
+            languageManager.SetLanguage(languageID);
+            ActivateScreen(screen);
+        }), buttonSFX);
+    }
+    // Menu language switch: both buttons call this, it goes to the next language
+    public void Button_ToggleLanguage()
+    {
+        int nextLanguage = (languageManager.currentLanguage + 1) % languageManager.LanguageCount;
+        Button_LanguageSelection(nextLanguage);
     }
     public void HasPreviousProgress()
     {

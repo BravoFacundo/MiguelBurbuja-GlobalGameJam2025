@@ -140,6 +140,8 @@ MonoBehaviour:
   defaultOffset: {x: 5, y: 3.5}
   blowSFX: {fileID: 8300000, guid: e726c8bd2d50fef44a53f9e0bebadbe3, type: 3}
   tiredSFX: {fileID: 8300000, guid: c8ba2dd6c871c5246888b4b29b884baf, type: 3}
+  blowVolume: 1
+  tiredVolume: 0.41
   spriteRenderers: []
   spriteFaces:
   - {fileID: 21300000, guid: e19b6a0d5099da64baa377d77c354e46, type: 3}
@@ -153,18 +155,6 @@ MonoBehaviour:
   - {fileID: 21300000, guid: d316d632869613e4b93f4af93a8d2d68, type: 3}
   - {fileID: 21300000, guid: 60688974a09551048be312eea6cd0518, type: 3}
   - {fileID: 21300000, guid: b2a69bbb942e51d43a25c927c8d4693c, type: 3}
-  spriteFacesW:
-  - {fileID: 21300000, guid: 22d42dc8b53ab4d4a8522c93d45c02d0, type: 3}
-  - {fileID: 21300000, guid: 2f8f1eb92b330884babd2811db3a9fd9, type: 3}
-  - {fileID: 21300000, guid: eac275c4581090f4db0d1f67632e7032, type: 3}
-  - {fileID: 21300000, guid: 68e333f81989e6648af5d7de0ec80e5d, type: 3}
-  - {fileID: 21300000, guid: a05d21c8f85e26b4fbeca12f49943449, type: 3}
-  - {fileID: 21300000, guid: 859916d634efb614b82225d032fdf1ab, type: 3}
-  - {fileID: 21300000, guid: 9b734c99290704248bb1631931d0d0ac, type: 3}
-  - {fileID: 21300000, guid: 3ce5bb6cb17932a498ada6e00d0c5102, type: 3}
-  - {fileID: 21300000, guid: d7784cbdb4936b94fbe45045029e7b85, type: 3}
-  - {fileID: 21300000, guid: 893657c03b3b2f64bbee6af5b50c4b08, type: 3}
-  - {fileID: 21300000, guid: c84e8f0c7ee2896439bd73904eb20494, type: 3}
 --- !u!82 &5059265068868553250
 AudioSource:
   m_ObjectHideFlags: 0

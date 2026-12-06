@@ -17,10 +17,25 @@ public class LanguageManager : MonoBehaviour
     public List<TextMeshProUGUI> texts;
     public Dictionary<string, string[]> translations = new();
 
-    private void Awake() => LoadCSV();
+    private const string LanguageKey = "Language";
+    public static int Current { get; private set; }
+    public static event System.Action<int> LanguageChanged; // For localized images (e.g. the game logo)
+    public int LanguageCount => 2; // English, Spanish (CSV columns)
+
+    private void Awake()
+    {
+        LoadCSV();
+        currentLanguage = PlayerPrefs.GetInt(LanguageKey, currentLanguage);
+        Current = currentLanguage;
+    }
+
     public void SetLanguage(int languageID)
     {
         currentLanguage = languageID;
+        PlayerPrefs.SetInt(LanguageKey, languageID); // Remember it for the next session
+        PlayerPrefs.Save();
+        Current = languageID;
+        LanguageChanged?.Invoke(languageID);
 
         foreach (var text in texts)
         {
@@ -64,8 +79,15 @@ public class LanguageManager : MonoBehaviour
             translations[key] = new string[] { englishText, spanishText };
         }
     }
+    private void Start()
+    {
 #if UNITY_EDITOR
-    private void Start() { if (generateCSV) GenerateCSV(); }
+        if (generateCSV) GenerateCSV(); // Before applying a language, so the CSV gets the original texts
+#endif
+        SetLanguage(currentLanguage); // Apply the saved language to all texts
+    }
+
+#if UNITY_EDITOR
     public void GenerateCSV()
     {
         string filePath = Path.Combine(Application.dataPath, "Resources", csvFileName + ".csv");

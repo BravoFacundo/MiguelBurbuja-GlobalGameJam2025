@@ -49,13 +49,11 @@ public class NavigationManager : MonoBehaviour
     {
         if (Input.anyKeyDown)
         {
-            if (gameManager.currentGameState == GameState.Lose)
-                Delayed_Action(GameState.Game, buttonSFX);
-            else if (gameManager.currentGameState != GameState.Menu)
-            {
-                if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
-                    Delayed_Action(GameState.Menu, exitSFX);
-            }
+            bool menuPressed = Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P);
+            if (gameManager.currentGameState == GameState.Menu) return;
+
+            if (menuPressed) Delayed_Action(GameState.Menu, exitSFX);                                     // Esc / P: back to menu, also from Lose
+            else if (gameManager.currentGameState == GameState.Lose) Delayed_Action(GameState.Game, buttonSFX); // Any other key: retry
         }
     }
 

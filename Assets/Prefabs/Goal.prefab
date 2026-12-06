@@ -178,4 +178,8 @@ MonoBehaviour:
   minSpiralRadius: 0.75
   suctionSFX: {fileID: 8300000, guid: 9d2eeaf3cd944e9ebf6b9d9af0565b6b, type: 3}
   completeSFX: {fileID: 8300000, guid: ee8956c9bbd84bdf8880cd45dc64f514, type: 3}
+  chargeLoop: {fileID: 8300000, guid: c4110edd73c043d8aa14a184e0d5e971, type: 3}
+  chargeMaxVolume: 0.6
+  chargeMinPitch: 0.8
+  chargeMaxPitch: 1.8
   holeVisual: {fileID: 4438000626886825787}

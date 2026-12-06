@@ -33,8 +33,17 @@ public class Goal : MonoBehaviour
     [Tooltip("Played when the player is fully inside (positive, opposite to the death pop).")]
     [SerializeField] AudioClip completeSFX;
 
+    [Header("Charge Sound")]
+    [Tooltip("Loop that grows while the player stays inside: louder and higher with the charge.")]
+    [SerializeField] AudioClip chargeLoop;
+    [Range(0f, 1f)] [SerializeField] float chargeMaxVolume = 0.6f;
+    [SerializeField] float chargeMinPitch = 0.8f;
+    [SerializeField] float chargeMaxPitch = 1.8f;
+
     [Header("Local References")]
     [SerializeField] Transform holeVisual;
+
+    private AudioSource chargeSource;
 
     private Vector3 holeBaseScale;
     private PlayerController playerInside;
@@ -47,7 +56,15 @@ public class Goal : MonoBehaviour
     {
         holeBaseScale = holeVisual.localScale;
         SetHoleSize(startSize);
+
+        chargeSource = gameObject.AddComponent<AudioSource>();
+        chargeSource.clip = chargeLoop;
+        chargeSource.loop = true;
+        chargeSource.playOnAwake = false;
+        chargeSource.volume = 0f;
     }
+
+    private void Start() => chargeSource.outputAudioMixerGroup = SoundManager.SfxGroup;
 
     private void Update()
     {
@@ -59,6 +76,7 @@ public class Goal : MonoBehaviour
         charge = Mathf.Clamp01(charge);
 
         SetHoleSize(Mathf.Lerp(startSize, chargedSize, charge));
+        UpdateChargeSound();
 
         if (charging && charge >= 1f) StartCoroutine(Absorb(playerInside));
     }
@@ -78,6 +96,7 @@ public class Goal : MonoBehaviour
     private IEnumerator Absorb(PlayerController player)
     {
         completed = true;
+        chargeSource.Stop();
         player.StartGoalAbsorb();
         if (suctionSFX != null) SoundManager.PlaySoundAndDestroy(suctionSFX);
 
@@ -123,6 +142,17 @@ public class Goal : MonoBehaviour
             yield return null;
         }
         step(1f);
+    }
+
+    // Grows with the charge: silent when empty, louder and higher pitched as it fills
+    private void UpdateChargeSound()
+    {
+        if (chargeLoop == null) return;
+        chargeSource.volume = charge * chargeMaxVolume;
+        chargeSource.pitch = Mathf.Lerp(chargeMinPitch, chargeMaxPitch, charge);
+
+        if (charge > 0f && !chargeSource.isPlaying) chargeSource.Play();
+        else if (charge <= 0f && chargeSource.isPlaying) chargeSource.Stop();
     }
 
     private static float EaseOut(float t) => 1f - (1f - t) * (1f - t);

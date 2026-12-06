@@ -6,6 +6,7 @@ using UnityEngine.Audio;
 public class SoundManager : MonoBehaviour
 {
     public static SoundManager Instance { get; private set; }
+    public static AudioMixerGroup SfxGroup => Instance != null ? Instance.sfxGroup : null;
 
     [Header("Configuration")]
     [SerializeField] private AudioMixerGroup sfxGroup;

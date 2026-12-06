@@ -16,6 +16,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] float staminaRecoveryRate = 1;
     [Tooltip("After grabbing an inhaler, the next blow doesn't use air.")]
     [SerializeField] bool freeBlowAfterInhaler = true;
+    [Tooltip("The first blow of each level (and each retry) doesn't use air.")]
+    [SerializeField] bool freeFirstBlow = true;
     private bool canBlow = true;
     private bool freeBlow;
     float maxStamina;
@@ -207,7 +209,7 @@ public class PlayerController : MonoBehaviour
     {
         if (maxStamina <= 0f) maxStamina = blowStamina; // Before Start ran
         blowStamina = maxStamina;
-        freeBlow = false;
+        freeBlow = freeFirstBlow;
         uiManager.SetBlowBarValue(blowStamina);
     }
 

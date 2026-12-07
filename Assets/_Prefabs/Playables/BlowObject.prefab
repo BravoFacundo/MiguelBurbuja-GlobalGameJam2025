@@ -142,6 +142,8 @@ MonoBehaviour:
   tiredSFX: {fileID: 8300000, guid: c8ba2dd6c871c5246888b4b29b884baf, type: 3}
   blowVolume: 1
   tiredVolume: 0.41
+  tiredLayerSFX: {fileID: 8300000, guid: 4ed3b803ecef451458160e2b4724e897, type: 3}
+  tiredLayerVolume: 0.5
   spriteRenderers: []
   spriteFaces:
   - {fileID: 21300000, guid: e19b6a0d5099da64baa377d77c354e46, type: 3}

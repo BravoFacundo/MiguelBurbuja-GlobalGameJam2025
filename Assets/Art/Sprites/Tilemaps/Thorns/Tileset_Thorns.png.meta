@@ -3,7 +3,7 @@ guid: 2b8b99536ae656f4b9d5cdc7eea7f7c8
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
-  serializedVersion: 12
+  serializedVersion: 13
   mipmaps:
     mipMapMode: 0
     enableMipMap: 0
@@ -136,7 +136,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Tileset_64
+      name: Tileset_Thorns_14
       rect:
         serializedVersion: 2
         x: 48
@@ -157,7 +157,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tileset_90
+      name: Tileset_Thorns_01
       rect:
         serializedVersion: 2
         x: 0
@@ -178,7 +178,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tileset_91
+      name: Tileset_Thorns_02
       rect:
         serializedVersion: 2
         x: 16
@@ -199,7 +199,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tileset_92
+      name: Tileset_Thorns_03
       rect:
         serializedVersion: 2
         x: 32
@@ -220,7 +220,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tileset_93
+      name: Tileset_Thorns_04
       rect:
         serializedVersion: 2
         x: 48
@@ -241,7 +241,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tileset_95
+      name: Tileset_Thorns_05
       rect:
         serializedVersion: 2
         x: 64
@@ -262,7 +262,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tileset_102
+      name: Tileset_Thorns_06
       rect:
         serializedVersion: 2
         x: 0
@@ -283,7 +283,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tileset_103
+      name: Tileset_Thorns_07
       rect:
         serializedVersion: 2
         x: 16
@@ -304,7 +304,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tileset_104
+      name: Tileset_Thorns_08
       rect:
         serializedVersion: 2
         x: 32
@@ -325,7 +325,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tileset_114
+      name: Tileset_Thorns_11
       rect:
         serializedVersion: 2
         x: 0
@@ -346,7 +346,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tileset_115
+      name: Tileset_Thorns_12
       rect:
         serializedVersion: 2
         x: 16
@@ -367,7 +367,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tileset_116
+      name: Tileset_Thorns_13
       rect:
         serializedVersion: 2
         x: 32
@@ -388,7 +388,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tileset_117
+      name: Tileset_Thorns_09
       rect:
         serializedVersion: 2
         x: 48
@@ -409,7 +409,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tileset_119
+      name: Tileset_Thorns_10
       rect:
         serializedVersion: 2
         x: 64
@@ -430,7 +430,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Tileset_RuleIcon
+      name: Tileset_Thorns_15
       rect:
         serializedVersion: 2
         x: 64
@@ -461,21 +461,21 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      Tileset_102: 1621503797
-      Tileset_103: 2076648828
-      Tileset_104: -1291794054
-      Tileset_114: 1375900612
-      Tileset_115: 1928129309
-      Tileset_116: 1243985599
-      Tileset_117: -1945631751
-      Tileset_119: -2049129115
-      Tileset_64: 1147748101
-      Tileset_90: 2040194949
-      Tileset_91: -1880149382
-      Tileset_92: 231691383
-      Tileset_93: 1787019212
-      Tileset_95: 957548585
-      Tileset_RuleIcon: 1826647173
+      Tileset_Thorns_01: 2040194949
+      Tileset_Thorns_02: -1880149382
+      Tileset_Thorns_03: 231691383
+      Tileset_Thorns_04: 1787019212
+      Tileset_Thorns_05: 957548585
+      Tileset_Thorns_06: 1621503797
+      Tileset_Thorns_07: 2076648828
+      Tileset_Thorns_08: -1291794054
+      Tileset_Thorns_09: -1945631751
+      Tileset_Thorns_10: -2049129115
+      Tileset_Thorns_11: 1375900612
+      Tileset_Thorns_12: 1928129309
+      Tileset_Thorns_13: 1243985599
+      Tileset_Thorns_14: 1147748101
+      Tileset_Thorns_15: 1826647173
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

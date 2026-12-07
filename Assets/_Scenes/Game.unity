@@ -102610,11 +102610,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5373060426588389363, guid: 6080456d3ba847c48bd1f9a7147299c8, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6746127698343617218, guid: 6080456d3ba847c48bd1f9a7147299c8, type: 3}
       propertyPath: m_ColliderPaths.Array.size
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6746127698343617218, guid: 6080456d3ba847c48bd1f9a7147299c8, type: 3}
       propertyPath: m_CompositePaths.m_Paths.Array.data[1].Array.data[5].y

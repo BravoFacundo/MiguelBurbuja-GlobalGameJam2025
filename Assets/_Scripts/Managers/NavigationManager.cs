@@ -36,7 +36,7 @@ public class NavigationManager : MonoBehaviour
         canvas = GameObject.FindGameObjectWithTag("Canvas").GetComponent<Canvas>();
         
         GetScreens(canvas);
-        Utilities.DeactivateAllChildrens(canvas.transform);
+        foreach (Transform screen in canvas.transform) screen.gameObject.SetActive(false);
 
         if (exitButton != null) exitButton.SetActive(Application.platform != RuntimePlatform.WebGLPlayer);
     }

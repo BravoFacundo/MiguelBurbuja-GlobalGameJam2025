@@ -4,11 +4,11 @@ using UnityEditor;
 using UnityEngine;
 
 // Miguel Burbuja > Generate Level Previews
-// Renders every level of LevelManager with the Main Camera, saves the pictures in Sprites/LevelPreviews
+// Renders every level of LevelManager with the Main Camera, saves the pictures in Art/Sprites/LevelPreviews
 // and assigns them to the Level Selector. Run it again after changing a level, then save the scene.
 public static class LevelPreviewGenerator
 {
-    private const string Folder = "Assets/Sprites/LevelPreviews";
+    private const string Folder = "Assets/Art/Sprites/LevelPreviews";
     private const int Width = 474;   // Same aspect as the button's LevelImg (237 x 156)
     private const int Height = 312;
     private const float GameAspect = 16f / 9f;

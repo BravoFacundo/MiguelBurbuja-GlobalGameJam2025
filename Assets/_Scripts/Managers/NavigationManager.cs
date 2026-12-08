@@ -112,7 +112,11 @@ public class NavigationManager : MonoBehaviour
 
     //---------- BUTTONS ------------------------------------------------------------------------------------------------------------------
 
-    public void Button_Play() => Delayed_Action("Lore", buttonSFX);
+    public void Button_Play()
+    {
+        UpdateLoreButtonText();
+        Delayed_Action("Lore", buttonSFX);
+    }
     public void Button_LevelSelector() => Delayed_Action("LevelSelector", buttonSFX);
     public void Button_Configuration() => Delayed_Action("Configuration", buttonSFX);
     public void Button_Credits() => Delayed_Action("Credits", buttonSFX);
@@ -163,13 +167,19 @@ public class NavigationManager : MonoBehaviour
         if (languageManager.currentLanguage == 0)
         {
             playButtonText.text = "Continue";
-            TutorialButtonText.text = "Play";
         }
         else
         {
             playButtonText.text = "Continuar";
-            TutorialButtonText.text = "Jugar";
         }
+    }
+    // The lore button opens the tutorial only on the first playthrough, so its text says where it goes
+    private void UpdateLoreButtonText()
+    {
+        bool firstTime = gameManager.playerData.maxLevelReach <= 1;
+        bool english = languageManager.currentLanguage == 0;
+        if (firstTime) TutorialButtonText.text = "Tutorial";
+        else TutorialButtonText.text = english ? "Play" : "Jugar";
     }
 
 }
